@@ -46,8 +46,12 @@ class _LoginPageState extends State<LoginPage> {
   ];
 
   final professions = [
-    'Salon / Barber','Doctor / Clinic','Gym / Fitness','Tuition / Teacher',
-    'Repair / Mechanic','Beauty Parlour','Other'
+    'Student','Government Employee','Private Employee','Business Owner',
+    'Shop Owner','Doctor','Teacher','Engineer','Nurse / Medical Staff',
+    'Lawyer','Police','Army / Defence','Bank Employee','Farmer','Driver',
+    'Electrician','Plumber','Carpenter','Mechanic','Tailor','Barber / Salon',
+    'Housewife','Freelancer','Delivery Boy','Worker / Labour','Retired',
+    'Job Seeker','Other'
   ];
 
   void msg(String text) {
@@ -85,7 +89,7 @@ class _LoginPageState extends State<LoginPage> {
       filled: true,
       fillColor: Colors.white,
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: Colors.black26),
@@ -111,8 +115,12 @@ class _LoginPageState extends State<LoginPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(height: MediaQuery.of(context).size.height * 0.30),
-                  TextField(controller: nameController, decoration: box('Name')),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.35),
+                  TextField(
+                    controller: nameController,
+                    style: const TextStyle(fontSize: 15),
+                    decoration: box('Name'),
+                  ),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -121,19 +129,20 @@ class _LoginPageState extends State<LoginPage> {
                           controller: phoneController,
                           keyboardType: TextInputType.phone,
                           maxLength: 10,
+                          style: const TextStyle(fontSize: 15),
                           decoration: box('Mobile Number').copyWith(counterText: ''),
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       ElevatedButton(
                         onPressed: sendOtp,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.black,
                           foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         ),
-                        child: const Text('Send OTP', style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: const Text('Send OTP', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
                       ),
                     ],
                   ),
@@ -142,6 +151,7 @@ class _LoginPageState extends State<LoginPage> {
                     controller: otpController,
                     keyboardType: TextInputType.number,
                     maxLength: 4,
+                    style: const TextStyle(fontSize: 15),
                     decoration: box('OTP').copyWith(counterText: ''),
                   ),
                   const SizedBox(height: 12),
@@ -161,13 +171,13 @@ class _LoginPageState extends State<LoginPage> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: isCity ? Colors.black : Colors.white,
                             foregroundColor: isCity ? Colors.white : Colors.black,
-                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                               side: const BorderSide(color: Colors.black26),
                             ),
                           ),
-                          child: const Text('City', style: TextStyle(fontWeight: FontWeight.bold)),
+                          child: const Text('City', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -177,13 +187,13 @@ class _LoginPageState extends State<LoginPage> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: !isCity ? Colors.black : Colors.white,
                             foregroundColor: !isCity ? Colors.white : Colors.black,
-                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                               side: const BorderSide(color: Colors.black26),
                             ),
                           ),
-                          child: const Text('Village', style: TextStyle(fontWeight: FontWeight.bold)),
+                          child: const Text('Village', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                         ),
                       ),
                     ],
@@ -191,6 +201,7 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 12),
                   TextField(
                     controller: cityController,
+                    style: const TextStyle(fontSize: 15),
                     decoration: box(isCity ? 'Type Your City' : 'Type Your Village'),
                   ),
                   const SizedBox(height: 12),
