@@ -10,6 +10,8 @@ String myPic = 'kurta_wala.jpg';
 int tokenNo = 0;
 List<Map<String, dynamic>> bookings = [];
 Set<String> favs = {};
+bool locPerm = false;
+bool notiPerm = false;
 
 const profilePics = ['baal_rang_wala.jpg','bindi_wali.jpg','chashma_wala.jpg','chashma_wali.jpg','chote_baal_wala.jpg','choti_wali.jpg','clean_shave_wala.jpg','dadi_wala.jpg','dupatta_wali.jpg','ghunghrale_baal_wala.jpg','hansne_wala.jpg','hoodie_wala.jpg','hoodie_wali.jpg','jacket_wala.jpg','kaan_bali_wala.jpg','kurta_wala.jpg','lambe_baal_wali.jpg','moonch_wala.jpg','pagdi_wala.jpg','ponytail_wali.jpg','style_wala.jpg','style_wali.jpg','topi_wala.jpg','topi_wali.jpg'];
 
@@ -38,6 +40,19 @@ const shops = [
   Shop('Relax Spa','Spa','relax_spa.jpg','4.6','87','City Mall • 1.8 km',[['Massage',799],['Steam',399]]),
   Shop('Mechanic','Mechanic','mechanic.jpg','4.6','143','MG Road • 0.7 km',[['Bike Service',499],['Puncture Repair',100]]),
 ];
+
+Widget topBar(BuildContext context, VoidCallback refresh) => Row(children: [
+      CircleAvatar(radius: 22, backgroundColor: Colors.white,
+          child: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.black, size: 20),
+              onPressed: () => Navigator.pop(context))),
+      const Spacer(),
+      CircleAvatar(radius: 22, backgroundColor: Colors.white,
+          child: IconButton(icon: const Icon(Icons.refresh, color: Colors.black, size: 20),
+              onPressed: () {
+                refresh();
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Refreshed')));
+              })),
+    ]);
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -94,8 +109,10 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.black,
+      resizeToAvoidBottomInset: false,
       body: Stack(children: [
-        Positioned.fill(child: Image.asset('login_bg.jpg', fit: BoxFit.cover, alignment: const Alignment(0, -0.4))),
+        Positioned.fill(child: Transform.scale(scale: 1.45, child: Image.asset('login_bg.jpg', fit: BoxFit.cover))),
         SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -153,6 +170,38 @@ class _HomePageState extends State<HomePage> {
   int tab = 0;
   String query = '';
   bool favOnly = false;
+  bool catFilter = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => askPerms());
+  }
+
+  Future<void> askPerms() async {
+    if (!locPerm) {
+      locPerm = await showDialog<bool>(context: context, barrierDismissible: false, builder: (_) => AlertDialog(
+        title: const Text('Allow Location?'),
+        content: const Text('Quiq Slot wants to use your location to show shops near you.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Don't Allow")),
+          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('Allow')),
+        ],
+      )) ?? false;
+    }
+    if (!mounted) return;
+    if (!notiPerm) {
+      notiPerm = await showDialog<bool>(context: context, barrierDismissible: false, builder: (_) => AlertDialog(
+        title: const Text('Allow Notifications?'),
+        content: const Text('Quiq Slot wants to send you booking and token updates.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Don't Allow")),
+          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('Allow')),
+        ],
+      )) ?? false;
+    }
+    if (mounted) setState(() {});
+  }
 
   Widget bg(Widget child) => Container(
         decoration: const BoxDecoration(color: Color(0xFFFBF7EE),
@@ -203,11 +252,12 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget catItem(List<String> c, double size) => GestureDetector(
-        onTap: () => setState(() { tab = 0; favOnly = false; query = c[0]; }),
-        child: SizedBox(width: size + 14, child: Column(children: [
+        onTap: () => setState(() { tab = 0; favOnly = false; catFilter = true; query = c[0]; }),
+        child: SizedBox(width: size + 26, child: Column(children: [
           CircleAvatar(radius: size / 2, backgroundImage: AssetImage(c[1])),
           const SizedBox(height: 4),
-          Text(c[0], textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+          Text(c[0], textAlign: TextAlign.center, maxLines: 2, softWrap: true,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, height: 1.1)),
         ])),
       );
 
@@ -217,9 +267,13 @@ class _HomePageState extends State<HomePage> {
   void goPics() => Navigator.push(context, MaterialPageRoute(builder: (_) => const PicsPage())).then((_) => setState(() {}));
 
   Widget homeTab() {
-    var list = shops.where((s) => (s.name + s.cat).toLowerCase().contains(query.toLowerCase())).toList();
+    var list = catFilter
+        ? shops.where((s) => s.cat == query).toList()
+        : shops.where((s) => (s.name + s.cat).toLowerCase().contains(query.toLowerCase())).toList();
     if (favOnly) list = list.where((s) => favs.contains(s.name)).toList();
-    return ListView(padding: const EdgeInsets.only(bottom: 100), children: [
+    return RefreshIndicator(
+      onRefresh: () async => setState(() {}),
+      child: ListView(padding: const EdgeInsets.only(bottom: 100), children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
         child: Column(children: [
@@ -229,7 +283,7 @@ class _HomePageState extends State<HomePage> {
             GestureDetector(onTap: goPics, child: CircleAvatar(radius: 26, backgroundImage: AssetImage(myPic))),
             const SizedBox(width: 8),
             Expanded(child: GestureDetector(
-              onTap: () => setState(() { query = ''; favOnly = false; }),
+              onTap: () => setState(() { query = ''; favOnly = false; catFilter = false; }),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 RichText(text: TextSpan(style: const TextStyle(fontFamily: 'serif', fontSize: 29, fontWeight: FontWeight.w900, color: Colors.black), children: [
                   const TextSpan(text: 'Qu'), TextSpan(text: 'ı', style: TextStyle(color: themeC)), const TextSpan(text: 'q '),
@@ -241,11 +295,11 @@ class _HomePageState extends State<HomePage> {
             Stack(children: [iconBtn(Icons.notifications_none, () {}),
               const Positioned(top: 8, right: 10, child: CircleAvatar(radius: 4.5, backgroundColor: Colors.red))]),
             const SizedBox(width: 6),
-            iconBtn(Icons.favorite_border, () => setState(() { favOnly = true; query = ''; })),
+            iconBtn(Icons.favorite_border, () => setState(() { favOnly = true; query = ''; catFilter = false; })),
           ]),
           const SizedBox(height: 12),
           TextField(
-            onChanged: (v) => setState(() { query = v; favOnly = false; }),
+            onChanged: (v) => setState(() { query = v; favOnly = false; catFilter = false; }),
             decoration: InputDecoration(hintText: 'Search shops, services near you', filled: true, fillColor: Colors.white,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide.none)),
           ),
@@ -265,14 +319,14 @@ class _HomePageState extends State<HomePage> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22))), child: const Text('Book Slot →')),
         ]),
       ),
-      SizedBox(height: 104, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          children: categories.map((c) => Padding(padding: const EdgeInsets.only(right: 12), child: catItem(c, 62))).toList())),
+      SizedBox(height: 122, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          children: categories.map((c) => Padding(padding: const EdgeInsets.only(right: 8), child: catItem(c, 62))).toList())),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(children: [
           Expanded(child: Text(favOnly ? 'Favorite Shops' : (query.isEmpty ? 'Recommended Shops' : '$query Shops'),
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
-          GestureDetector(onTap: () => setState(() { query = ''; favOnly = false; }),
+          GestureDetector(onTap: () => setState(() { query = ''; favOnly = false; catFilter = false; }),
               child: Text('See All ›', style: TextStyle(color: themeC, fontWeight: FontWeight.bold, fontSize: 13))),
         ]),
       ),
@@ -283,7 +337,8 @@ class _HomePageState extends State<HomePage> {
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 14, childAspectRatio: 0.72),
         itemCount: list.length, itemBuilder: (_, i) => shopCard(list[i]),
       ),
-    ]);
+      ]),
+    );
   }
 
   void sharePop(bool service) {
@@ -324,7 +379,13 @@ class _HomePageState extends State<HomePage> {
       ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
         const Text('Category', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
         const SizedBox(height: 16),
-        Wrap(spacing: 16, runSpacing: 16, children: categories.map((c) => catItem(c, 74)).toList()),
+        GridView.builder(
+          shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 4, crossAxisSpacing: 8, mainAxisSpacing: 16, childAspectRatio: 0.72),
+          itemCount: categories.length,
+          itemBuilder: (_, i) => Center(child: catItem(categories[i], 62)),
+        ),
       ]),
       const BookingsPage(),
       homeTab(),
@@ -346,7 +407,7 @@ class _HomePageState extends State<HomePage> {
           drawerBtn(Icons.settings, 'Settings', () => Navigator.push(context, MaterialPageRoute(builder: (_) => SettingPage(refresh: () => setState(() {}))))),
           drawerBtn(Icons.home_outlined, 'My Shop', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SimplePage(title: 'My Shop', text: 'You do not have a shop yet.\n\n+ Add Your Shop')))),
           drawerBtn(Icons.receipt_long, 'My Booking', () => setState(() => tab = 2)),
-          drawerBtn(Icons.favorite_border, 'Favorite', () => setState(() { tab = 0; favOnly = true; query = ''; })),
+          drawerBtn(Icons.favorite_border, 'Favorite', () => setState(() { tab = 0; favOnly = true; query = ''; catFilter = false; })),
           drawerBtn(Icons.history, 'History', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HistoryPage()))),
           drawerBtn(Icons.info_outline, 'About', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SimplePage(title: 'About', text: 'Quiq Slot\nBook a slot at a nearby shop without the queue.')))),
           drawerBtn(Icons.share, 'Share Your Service', () => sharePop(true)),
@@ -370,7 +431,7 @@ class _HomePageState extends State<HomePage> {
   Widget navItem(int i, IconData icon, String t) {
     final act = tab == i;
     return Expanded(child: GestureDetector(
-      onTap: () => setState(() { tab = i; if (i == 3) { favOnly = true; query = ''; } if (i == 0) { favOnly = false; query = ''; } }),
+      onTap: () => setState(() { tab = i; if (i == 3) { favOnly = true; query = ''; catFilter = false; } if (i == 0) { favOnly = false; query = ''; catFilter = false; } }),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         CircleAvatar(radius: 20, backgroundColor: act ? themeC : Colors.transparent,
             child: Icon(icon, size: 20, color: act ? Colors.white : const Color(0xFFCCCCCC))),
@@ -441,7 +502,7 @@ class _ShopPageState extends State<ShopPage> {
       decoration: const BoxDecoration(color: Color(0xFFFBF7EE),
           image: DecorationImage(image: AssetImage('background.jpg'), fit: BoxFit.cover, opacity: 0.35)),
       child: ListView(padding: const EdgeInsets.all(16), children: [
-        bookBtn('Back', () => Navigator.pop(context)),
+        topBar(context, () => setState(() {})),
         const SizedBox(height: 12),
         ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(s.img, height: 200, width: double.infinity, fit: BoxFit.cover)),
         Text(s.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
@@ -614,7 +675,7 @@ class HistoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
-      bookBtn('Back', () => Navigator.pop(context)),
+      topBar(context, () {}),
       const Text('History', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
       if (bookings.isEmpty) const Text('No history'),
       ...bookings.map((b) => Container(
@@ -674,7 +735,7 @@ class _PicsPageState extends State<PicsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
-      bookBtn('Back', () => Navigator.pop(context)),
+      topBar(context, () => setState(() {})),
       const Text('Choose profile picture', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
       const Text('Tap the picture you like, it will be set', style: TextStyle(color: Colors.black54, fontSize: 13)),
       const SizedBox(height: 16),
@@ -710,7 +771,7 @@ class _SettingPageState extends State<SettingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
-      bookBtn('Back', () => Navigator.pop(context)),
+      topBar(context, () => setState(() {})),
       const Text('Settings', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
       const SizedBox(height: 16),
       const Text('Language', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -725,8 +786,8 @@ class _SettingPageState extends State<SettingPage> {
             decoration: BoxDecoration(shape: BoxShape.circle, color: c, border: Border.all(color: themeC == c ? Colors.black : Colors.white, width: 3))),
       )).toList()),
       bookBtn('Save', () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved')))),
-      const ListTile(title: Text('Notification'), trailing: Text('On')),
-      const ListTile(title: Text('Location'), trailing: Text('MG Road')),
+      ListTile(title: const Text('Notification'), trailing: Text(notiPerm ? 'On' : 'Off')),
+      ListTile(title: const Text('Location'), trailing: Text(locPerm ? 'MG Road' : 'Off')),
     ])));
   }
 }
@@ -737,7 +798,7 @@ class SimplePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
-      bookBtn('Back', () => Navigator.pop(context)),
+      topBar(context, () {}),
       Text(title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
       const SizedBox(height: 12),
       Container(padding: const EdgeInsets.all(15),
