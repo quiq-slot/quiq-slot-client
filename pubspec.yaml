@@ -22,12 +22,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - Icon.png
+    - icon.png
     - login_bg.jpg
 
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "Icon.png"
+  image_path: "icon.png"
   adaptive_icon_background: "#0F172A"
-  adaptive_icon_foreground: "Icon.png"
+  adaptive_icon_foreground: "icon.png"
