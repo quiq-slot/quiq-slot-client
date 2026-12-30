@@ -11,7 +11,7 @@ int tokenNo = 0;
 List<Map<String, dynamic>> bookings = [];
 Set<String> favs = {};
 
-const profilePics = ['baal_rang_wala.jpg','bindi_wali.jpg','chashma_wala.jpg','chashma_wali.jpg','chote_baal_wala.jpg','choti_wali.jpg','clean_shave_wala.jpg','dadi_wala.jpg','dupatta_wali.jpg','ghunghrale_baal_wali.jpg','hansne_wala.jpg','hoodie_wala.jpg','hoodie_wali.jpg','jacket_wala.jpg','kaan_bali_wala.jpg','kurta_wala.jpg','lambe_baal_wali.jpg','moonch_wala.jpg','pagdi_wala.jpg','ponytail_wali.jpg','style_wala.jpg','style_wali.jpg','topi_wala.jpg','topi_wali.jpg'];
+const profilePics = ['baal_rang_wala.jpg','bindi_wali.jpg','chashma_wala.jpg','chashma_wali.jpg','chote_baal_wala.jpg','choti_wali.jpg','clean_shave_wala.jpg','dadi_wala.jpg','dupatta_wali.jpg','ghunghrale_baal_wala.jpg','hansne_wala.jpg','hoodie_wala.jpg','hoodie_wali.jpg','jacket_wala.jpg','kaan_bali_wala.jpg','kurta_wala.jpg','lambe_baal_wali.jpg','moonch_wala.jpg','pagdi_wala.jpg','ponytail_wali.jpg','style_wala.jpg','style_wali.jpg','topi_wala.jpg','topi_wali.jpg'];
 
 const categories = [
   ['Clinic','cat_clinic.jpg'],['Cutting Shop','cat_cutting_shop.jpg'],['Cycle','cat_cycle.jpg'],
@@ -344,11 +344,11 @@ class _HomePageState extends State<HomePage> {
           drawerBtn(Icons.person_outline, 'Profile', () => setState(() => tab = 4)),
           drawerBtn(Icons.grid_view, 'Category', () => setState(() => tab = 1)),
           drawerBtn(Icons.settings, 'Settings', () => Navigator.push(context, MaterialPageRoute(builder: (_) => SettingPage(refresh: () => setState(() {}))))),
-          drawerBtn(Icons.home_outlined, 'My Shop', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SimplePage(title: 'My Shop', text: 'You do not have a shop yet.\n\n+ Add Your Shop'))))),
+          drawerBtn(Icons.home_outlined, 'My Shop', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SimplePage(title: 'My Shop', text: 'You do not have a shop yet.\n\n+ Add Your Shop')))),
           drawerBtn(Icons.receipt_long, 'My Booking', () => setState(() => tab = 2)),
           drawerBtn(Icons.favorite_border, 'Favorite', () => setState(() { tab = 0; favOnly = true; query = ''; })),
-          drawerBtn(Icons.history, 'History', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HistoryPage())))),
-          drawerBtn(Icons.info_outline, 'About', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SimplePage(title: 'About', text: 'Quiq Slot\nBook a slot at a nearby shop without the queue.'))))),
+          drawerBtn(Icons.history, 'History', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const HistoryPage()))),
+          drawerBtn(Icons.info_outline, 'About', () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SimplePage(title: 'About', text: 'Quiq Slot\nBook a slot at a nearby shop without the queue.')))),
           drawerBtn(Icons.share, 'Share Your Service', () => sharePop(true)),
           drawerBtn(Icons.people, 'Share With Friend', () => sharePop(false)),
           drawerBtn(Icons.logout, 'Logout', () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginPage()))),
