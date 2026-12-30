@@ -29,14 +29,14 @@ class Shop {
 }
 
 const shops = [
-  Shop('Perfect Fit Tailor','Tailor','perfect_fit_tailor.jpg','4.6','128','MG Road • 0.8 km',[['Kurta Silai',499],['Pant Silai',399],['Alteration',149]]),
+  Shop('Perfect Fit Tailor','Tailor','perfect_fit_tailor.jpg','4.6','128','MG Road • 0.8 km',[['Kurta Stitching',499],['Pant Stitching',399],['Alteration',149]]),
   Shop('Style Studio Salon','Salon','style_studio_salon.jpg','4.7','210','Linking Road • 1.5 km',[['Haircut',249],['Beard',99],['Facial',699]]),
   Shop('City Care Clinic','Clinic','city_care_clinic.jpg','4.8','340','MG Road • 1.1 km',[['Doctor Checkup',300],['Blood Test',499]]),
   Shop('Beauty Parlour','Beauty Parlour','beauty_parlour.jpg','4.7','156','MG Road • 0.9 km',[['Facial',599],['Threading',50],['Mehndi',299]]),
   Shop('Cake Bakery','Cake','cake_bakery.jpg','4.6','98','MG Road • 0.6 km',[['Birthday Cake',499],['Pastry',80]]),
-  Shop('Hotel','Hotel','hotel.jpg','4.5','265','MG Road • 2.0 km',[['Room Book',1499],['Table Book',0]]),
+  Shop('Hotel','Hotel','hotel.jpg','4.5','265','MG Road • 2.0 km',[['Room Booking',1499],['Table Booking',0]]),
   Shop('Relax Spa','Spa','relax_spa.jpg','4.6','87','City Mall • 1.8 km',[['Massage',799],['Steam',399]]),
-  Shop('Mechanic','Mechanic','mechanic.jpg','4.6','143','MG Road • 0.7 km',[['Bike Service',499],['Puncture',100]]),
+  Shop('Mechanic','Mechanic','mechanic.jpg','4.6','143','MG Road • 0.7 km',[['Bike Service',499],['Puncture Repair',100]]),
 ];
 
 class MyApp extends StatelessWidget {
@@ -80,12 +80,12 @@ class _LoginPageState extends State<LoginPage> {
       );
 
   void login() {
-    if (nameC.text.isEmpty) return msg('Name dalo');
-    if (phoneC.text.length != 10) return msg('10 digit ka number dalo');
-    if (!otpSent) return msg('Pehle Send OTP dabao');
+    if (nameC.text.isEmpty) return msg('Please enter your name');
+    if (phoneC.text.length != 10) return msg('Please enter a 10-digit mobile number');
+    if (!otpSent) return msg('Please tap Send OTP first');
     if (otpC.text != '1234') return msg('Wrong OTP');
-    if (cityC.text.isEmpty) return msg('City likho');
-    if (profession == null) return msg('Profession chuno');
+    if (cityC.text.isEmpty) return msg('Please enter your city');
+    if (profession == null) return msg('Please select your profession');
     userName = nameC.text;
     userCity = cityC.text;
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomePage()));
@@ -108,7 +108,7 @@ class _LoginPageState extends State<LoginPage> {
                 SizedBox(height: 40, child: ElevatedButton(
                   onPressed: () {
                     if (phoneC.text.length == 10) { setState(() => otpSent = true); msg('OTP Sent: 1234'); }
-                    else msg('10 digit ka number dalo');
+                    else msg('Please enter a 10-digit mobile number');
                   },
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(horizontal: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
@@ -302,7 +302,7 @@ class _HomePageState extends State<HomePage> {
           onPressed: () {
             if (m.text.length < 10) return;
             Navigator.pop(context);
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('WhatsApp pe bhejne wala kaam jald aayega')));
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('WhatsApp sharing coming soon')));
           },
           child: const Text('Share on WhatsApp'),
         ),
@@ -352,8 +352,7 @@ class _HomePageState extends State<HomePage> {
           drawerBtn(Icons.share, 'Share Your Service', () => sharePop(true)),
           drawerBtn(Icons.people, 'Share With Friend', () => sharePop(false)),
           drawerBtn(Icons.logout, 'Logout', () => Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginPage()))),
-        ])),
-      ),
+        ]))),
       body: SafeArea(child: bg(pages[tab])),
       bottomNavigationBar: Container(
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
@@ -447,7 +446,7 @@ class _ShopPageState extends State<ShopPage> {
         ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(s.img, height: 200, width: double.infinity, fit: BoxFit.cover)),
         Text(s.name, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
         Text('★ ${s.rate} (${s.rev} reviews) • ${s.place}\n9 AM - 9 PM • Open Now', style: const TextStyle(color: Colors.black54)),
-        bookBtn('Call / WhatsApp', () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Call wala kaam jald aayega')))),
+        bookBtn('Call / WhatsApp', () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Calling coming soon')))),
         const SizedBox(height: 16),
         const Text('Services', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
         ...List.generate(s.svc.length, (i) => GestureDetector(
@@ -704,7 +703,7 @@ class SettingPage extends StatefulWidget {
 
 class _SettingPageState extends State<SettingPage> {
   String lang = 'English';
-  final langs = ['English','Hinglish','ಕನ್ನಡ (Kannada)','తెలుగు (Telugu)','தமிழ் (Tamil)','മലയാളം (Malayalam)','हिंदी (Hindi)','मराठी (Marathi)'];
+  final langs = ['English','Kannada','Telugu','Tamil','Malayalam','Hindi','Marathi'];
   final colors = [const Color(0xFF0A8A7A), const Color(0xFF1565C0), const Color(0xFF7B1FA2), const Color(0xFFEF6C00),
     const Color(0xFFE91E63), const Color(0xFF111111), const Color(0xFFC9A86A), const Color(0xFFEED9B0)];
 
