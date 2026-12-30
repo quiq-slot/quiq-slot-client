@@ -1,0 +1,26 @@
+name: Compress pics
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  compress:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - run: |
+          for f in cat_*.jpg *_wala.jpg *_wali.jpg; do
+            [ -f "$f" ] && mogrify -resize 200x200^ -gravity center -extent 200x200 -quality 82 -strip "$f"
+          done
+          for f in login_bg.jpg background.jpg; do
+            [ -f "$f" ] && mogrify -resize 1080x -quality 82 -strip "$f"
+          done
+          for f in perfect_fit_tailor.jpg style_studio_salon.jpg city_care_clinic.jpg beauty_parlour.jpg cake_bakery.jpg hotel.jpg relax_spa.jpg mechanic.jpg; do
+            [ -f "$f" ] && mogrify -resize 800x -quality 82 -strip "$f"
+          done
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Compress pics"
+          git push
