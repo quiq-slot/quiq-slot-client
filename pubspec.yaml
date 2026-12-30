@@ -23,6 +23,7 @@ flutter:
   uses-material-design: true
   assets:
     - Icon.png
+    - login_bg.jpg
 
 flutter_launcher_icons:
   android: true
