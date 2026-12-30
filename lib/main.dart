@@ -74,18 +74,18 @@ class _LoginPageState extends State<LoginPage> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => HomePage(name: nameController.text),
-      ),
+      MaterialPageRoute(builder: (_) => HomePage(name: nameController.text)),
     );
   }
 
   InputDecoration box(String hint) {
     return InputDecoration(
       hintText: hint,
+      hintStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.black),
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: Colors.black26),
@@ -107,141 +107,112 @@ class _LoginPageState extends State<LoginPage> {
           ),
           SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Quiq Slot',
-                    style: TextStyle(
-                      fontSize: 46,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1B2A4A),
-                    ),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.30),
+                  TextField(controller: nameController, decoration: box('Name')),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: phoneController,
+                          keyboardType: TextInputType.phone,
+                          maxLength: 10,
+                          decoration: box('Mobile Number').copyWith(counterText: ''),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      ElevatedButton(
+                        onPressed: sendOtp,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.black,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        ),
+                        child: const Text('Send OTP', style: TextStyle(fontWeight: FontWeight.bold)),
+                      ),
+                    ],
                   ),
-                  const Text(
-                    'Book your slot in seconds',
-                    style: TextStyle(fontSize: 16, color: Colors.black87),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: otpController,
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    decoration: box('OTP').copyWith(counterText: ''),
                   ),
-                  const SizedBox(height: 24),
-                  Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.94),
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const Text('Welcome Back',
-                            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 4),
-                        const Text('Login to continue',
-                            style: TextStyle(color: Colors.black54)),
-                        const SizedBox(height: 20),
-                        TextField(controller: nameController, decoration: box('Name')),
-                        const SizedBox(height: 14),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: phoneController,
-                                keyboardType: TextInputType.phone,
-                                maxLength: 10,
-                                decoration: box('Mobile Number').copyWith(counterText: ''),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            ElevatedButton(
-                              onPressed: sendOtp,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.black,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              child: const Text('Send OTP'),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        TextField(
-                          controller: otpController,
-                          keyboardType: TextInputType.number,
-                          maxLength: 4,
-                          decoration: box('OTP').copyWith(counterText: ''),
-                        ),
-                        const SizedBox(height: 14),
-                        DropdownButtonFormField<String>(
-                          value: selectedState,
-                          decoration: box('Please Select Your State'),
-                          items: states.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
-                          onChanged: (v) => setState(() => selectedState = v),
-                        ),
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: Colors.grey.shade200,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: ElevatedButton(
-                                  onPressed: () => setState(() => isCity = true),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: isCity ? Colors.black : Colors.transparent,
-                                    foregroundColor: isCity ? Colors.white : Colors.black,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                  ),
-                                  child: const Text('City'),
-                                ),
-                              ),
-                              Expanded(
-                                child: ElevatedButton(
-                                  onPressed: () => setState(() => isCity = false),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: !isCity ? Colors.black : Colors.transparent,
-                                    foregroundColor: !isCity ? Colors.white : Colors.black,
-                                    elevation: 0,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                  ),
-                                  child: const Text('Village'),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        TextField(
-                          controller: cityController,
-                          decoration: box(isCity ? 'Type Your City' : 'Type Your Village'),
-                        ),
-                        const SizedBox(height: 14),
-                        DropdownButtonFormField<String>(
-                          value: selectedProfession,
-                          decoration: box('Please Select Your Profession'),
-                          items: professions.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
-                          onChanged: (v) => setState(() => selectedProfession = v),
-                        ),
-                        const SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: login,
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: selectedState,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.black),
+                    decoration: box('Please Select Your State'),
+                    items: states.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+                    onChanged: (v) => setState(() => selectedState = v),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () => setState(() => isCity = true),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.black,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            backgroundColor: isCity ? Colors.black : Colors.white,
+                            foregroundColor: isCity ? Colors.white : Colors.black,
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              side: const BorderSide(color: Colors.black26),
+                            ),
                           ),
-                          child: const Text('Login', style: TextStyle(fontSize: 17)),
+                          child: const Text('City', style: TextStyle(fontWeight: FontWeight.bold)),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () => setState(() => isCity = false),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: !isCity ? Colors.black : Colors.white,
+                            foregroundColor: !isCity ? Colors.white : Colors.black,
+                            padding: const EdgeInsets.symmetric(vertical: 15),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              side: const BorderSide(color: Colors.black26),
+                            ),
+                          ),
+                          child: const Text('Village', style: TextStyle(fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: cityController,
+                    decoration: box(isCity ? 'Type Your City' : 'Type Your Village'),
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    value: selectedProfession,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.black),
+                    decoration: box('Please Select Your Profession'),
+                    items: professions.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+                    onChanged: (v) => setState(() => selectedProfession = v),
+                  ),
+                  const SizedBox(height: 14),
+                  ElevatedButton(
+                    onPressed: login,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.black,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    child: const Text('Login', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  ),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),
