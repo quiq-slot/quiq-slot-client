@@ -54,6 +54,59 @@ Widget topBar(BuildContext context, VoidCallback refresh) => Row(children: [
               })),
     ]);
 
+class MagicBomb extends StatefulWidget {
+  const MagicBomb({super.key});
+  @override
+  State<MagicBomb> createState() => _MagicBombState();
+}
+
+class _MagicBombState extends State<MagicBomb> with SingleTickerProviderStateMixin {
+  late final AnimationController c;
+  final rnd = Random();
+  late final List<List<double>> p;
+  final cols = [Colors.red, Colors.blue, Colors.green, Colors.orange, Colors.pink, Colors.purple, Colors.teal, Color(0xFFC9A86A)];
+
+  @override
+  void initState() {
+    super.initState();
+    p = List.generate(90, (_) => [rnd.nextDouble(), rnd.nextDouble() * 0.4, 4 + rnd.nextDouble() * 7, rnd.nextDouble() * 6.28]);
+    c = AnimationController(vsync: this, duration: const Duration(seconds: 3))..forward();
+  }
+
+  @override
+  void dispose() { c.dispose(); super.dispose(); }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: c,
+        builder: (_, __) => CustomPaint(painter: _BombPainter(p, cols, c.value), size: Size.infinite),
+      );
+}
+
+class _BombPainter extends CustomPainter {
+  final List<List<double>> p;
+  final List<Color> cols;
+  final double t;
+  _BombPainter(this.p, this.cols, this.t);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (int i = 0; i < p.length; i++) {
+      final x = (p[i][0] + sin(t * 6 + p[i][3]) * 0.03) * size.width;
+      final y = ((p[i][1] + t * 0.85) % 1.05) * size.height;
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(p[i][3] + t * 9);
+      canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: p[i][2], height: p[i][2] * 0.45),
+          Paint()..color = cols[i % cols.length]);
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BombPainter old) => old.t != t;
+}
+
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
   @override
@@ -109,15 +162,15 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: const Color(0xFFF6EAD2),
       resizeToAvoidBottomInset: false,
       body: Stack(children: [
-        Positioned.fill(child: Transform.scale(scale: 1.45, child: Image.asset('login_bg.jpg', fit: BoxFit.cover))),
+        Positioned.fill(child: Image.asset('login_bg.jpg', fit: BoxFit.fitWidth, alignment: Alignment.topCenter)),
         SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SizedBox(height: MediaQuery.of(context).size.height * 0.32),
+              SizedBox(height: MediaQuery.of(context).size.height * 0.30),
               field(nameC, 'Name'),
               Row(children: [
                 Expanded(child: field(phoneC, 'Mobile Number', kb: TextInputType.phone, max: 10)),
@@ -450,7 +503,7 @@ class ShopPage extends StatefulWidget {
 }
 
 class _ShopPageState extends State<ShopPage> {
-  int svcIdx = 0, dateIdx = 0, hour = 11, minute = 0;
+  int svcIdx = -1, dateIdx = 0, hour = 11, minute = 0;
   String ampm = 'AM', mode = 'h';
   bool showBook = false;
   final noteC = TextEditingController();
@@ -478,20 +531,46 @@ class _ShopPageState extends State<ShopPage> {
 
   void confirm() {
     tokenNo++;
-    final b = {'shop': widget.shop.name, 'svc': widget.shop.svc[svcIdx][0], 'price': widget.shop.svc[svcIdx][1],
+    final b = {'shop': widget.shop.name,
+      'svc': svcIdx < 0 ? 'General Booking' : widget.shop.svc[svcIdx][0],
+      'price': svcIdx < 0 ? 0 : widget.shop.svc[svcIdx][1],
       'date': dateTxt, 'time': time, 'note': noteC.text, 'status': 'Upcoming', 'token': tokenNo,
       'id': 'BK${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}'};
     bookings.insert(0, b);
-    showDialog(context: context, builder: (_) => AlertDialog(
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
-        CircleAvatar(radius: 37, backgroundColor: themeC, child: const Icon(Icons.check, size: 40, color: Colors.white)),
-        const SizedBox(height: 12),
-        Text('Congratulations!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: themeC)),
-        Text('Slot booked!\n${b['shop']}\n${b['svc']} • Rs ${b['price']}\n${b['date']} • ${b['time']}', textAlign: TextAlign.center),
-        tokenBox(b),
-        const Text('Please reach 10 minutes early.'),
+    showDialog(context: context, builder: (ctx) => Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Stack(children: [
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            CircleAvatar(radius: 37, backgroundColor: themeC, child: const Icon(Icons.check, size: 40, color: Colors.white)),
+            const SizedBox(height: 12),
+            Text('Congratulations!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: themeC)),
+            const Text('Slot book ho gaya', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text('${b['shop']}\n${b['svc']} • Rs ${b['price']}\n${b['date']} • ${b['time']}\nID ${b['id']}',
+                textAlign: TextAlign.center),
+            tokenBox(b),
+            const Text('10 minute pehle pahunch jana', textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            SizedBox(width: double.infinity, child: ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: themeC, foregroundColor: Colors.white),
+              onPressed: () {
+                Navigator.pop(ctx);
+                Navigator.pushReplacement(context, MaterialPageRoute(
+                    builder: (_) => const Scaffold(body: SafeArea(child: BookingsPage()))));
+              },
+              child: const Text('My Booking Dekho'),
+            )),
+            SizedBox(width: double.infinity, child: ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF25D366), foregroundColor: Colors.white),
+              onPressed: () => ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('Calling coming soon'))),
+              child: const Text('Call / WhatsApp'),
+            )),
+            TextButton(onPressed: () { Navigator.pop(ctx); Navigator.pop(context); }, child: const Text('Back to Home')),
+          ]),
+        ),
+        const Positioned.fill(child: IgnorePointer(child: MagicBomb())),
       ]),
-      actions: [TextButton(onPressed: () { Navigator.pop(context); Navigator.pop(context); }, child: const Text('Back to Home'))],
     ));
   }
 
@@ -510,74 +589,100 @@ class _ShopPageState extends State<ShopPage> {
         bookBtn('Call / WhatsApp', () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Calling coming soon')))),
         const SizedBox(height: 16),
         const Text('Services', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        ...List.generate(s.svc.length, (i) => GestureDetector(
-          onTap: () => setState(() => svcIdx = i),
-          child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 5), padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: svcIdx == i ? themeC : Colors.transparent, width: 2)),
-            child: Row(children: [Expanded(child: Text('${s.svc[i][0]}')),
-              Text('Rs ${s.svc[i][1]}', style: const TextStyle(fontWeight: FontWeight.bold))]),
+        const Text('Service select karo, ya bina select kiye bhi booking kar sakte ho',
+            style: TextStyle(fontSize: 12, color: Colors.black54)),
+        const SizedBox(height: 8),
+        GridView.builder(
+          shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 2.1),
+          itemCount: s.svc.length,
+          itemBuilder: (_, i) => GestureDetector(
+            onTap: () => setState(() { svcIdx = svcIdx == i ? -1 : i; showBook = true; }),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                  color: svcIdx == i ? themeC.withOpacity(0.18) : Colors.white,
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(color: svcIdx == i ? themeC : Colors.black12, width: svcIdx == i ? 2 : 1)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                Row(children: [
+                  Expanded(child: Text('${s.svc[i][0]}', maxLines: 2,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13))),
+                  if (svcIdx == i) Icon(Icons.check_circle, color: themeC, size: 18),
+                ]),
+                Text('Rs ${s.svc[i][1]}', style: TextStyle(color: themeC, fontWeight: FontWeight.bold)),
+              ]),
+            ),
           ),
-        )),
+        ),
         if (!showBook) bookBtn('Book Now', () => setState(() => showBook = true)),
         if (showBook) ...[
           const SizedBox(height: 16),
-          const Text('Choose date', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          SizedBox(height: 86, child: ListView(scrollDirection: Axis.horizontal, children: List.generate(7, (i) {
-            final d = DateTime.now().add(Duration(days: i));
-            final sel = dateIdx == i;
-            return GestureDetector(
-              onTap: () => setState(() => dateIdx = i),
-              child: Container(width: 62, margin: const EdgeInsets.only(right: 10, top: 6, bottom: 6),
-                decoration: BoxDecoration(color: sel ? themeC : Colors.white, borderRadius: BorderRadius.circular(14)),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text(i == 0 ? 'Today' : days[d.weekday - 1], style: TextStyle(fontSize: 12, color: sel ? Colors.white : Colors.black54)),
-                  Text('${d.day}', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: sel ? Colors.white : Colors.black)),
-                  Text(months[d.month - 1], style: TextStyle(fontSize: 12, color: sel ? Colors.white : Colors.black54)),
-                ])),
-            );
-          }))),
-          const Text('Set time on the round clock', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-          Center(child: Column(children: [
-            Text(time, style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: themeC)),
-            Text(mode == 'h' ? 'First choose the hour' : 'Now choose minutes',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black54)),
-            GestureDetector(
-              onTapDown: (d) => pickClock(d.localPosition),
-              onPanUpdate: (d) => pickClock(d.localPosition),
-              onTapUp: (_) { if (mode == 'h') setState(() => mode = 'm'); },
-              onPanEnd: (_) { if (mode == 'h') setState(() => mode = 'm'); },
-              child: Container(
-                width: 230, height: 230, margin: const EdgeInsets.symmetric(vertical: 8),
-                decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.38), border: Border.all(color: themeC, width: 3)),
-                child: Stack(children: [
-                  hand(60, 6, Colors.black, (hour % 12) * 30 + minute * 0.5),
-                  hand(86, 4, themeC, minute * 6.0),
-                  for (int i = 1; i <= 12; i++)
-                    Positioned(
-                      left: 115 + 88 * sin(i * 30 * pi / 180) - 16,
-                      top: 115 - 88 * cos(i * 30 * pi / 180) - 16,
-                      child: Container(width: 32, height: 32,
-                        decoration: BoxDecoration(shape: BoxShape.circle,
-                            color: (mode == 'h' ? hour : (minute ~/ 5 == 0 ? 12 : minute ~/ 5)) == i ? themeC : Colors.transparent),
-                        alignment: Alignment.center,
-                        child: Text('$i', style: TextStyle(fontWeight: FontWeight.bold,
-                            color: (mode == 'h' ? hour : (minute ~/ 5 == 0 ? 12 : minute ~/ 5)) == i ? Colors.white : Colors.black87))),
-                    ),
-                  Positioned(left: 108, top: 108, child: CircleAvatar(radius: 7, backgroundColor: themeC)),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: Colors.white.withOpacity(0.85), borderRadius: BorderRadius.circular(16)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(svcIdx < 0 ? 'General Booking' : '${s.svc[svcIdx][0]} • Rs ${s.svc[svcIdx][1]}',
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              const Text('Choose date', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              SizedBox(height: 86, child: ListView(scrollDirection: Axis.horizontal, children: List.generate(7, (i) {
+                final d = DateTime.now().add(Duration(days: i));
+                final sel = dateIdx == i;
+                return GestureDetector(
+                  onTap: () => setState(() => dateIdx = i),
+                  child: Container(width: 62, margin: const EdgeInsets.only(right: 10, top: 6, bottom: 6),
+                    decoration: BoxDecoration(color: sel ? themeC : Colors.white, borderRadius: BorderRadius.circular(14)),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text(i == 0 ? 'Today' : days[d.weekday - 1], style: TextStyle(fontSize: 12, color: sel ? Colors.white : Colors.black54)),
+                      Text('${d.day}', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: sel ? Colors.white : Colors.black)),
+                      Text(months[d.month - 1], style: TextStyle(fontSize: 12, color: sel ? Colors.white : Colors.black54)),
+                    ])),
+                );
+              }))),
+              const Text('Set time on the round clock', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              Center(child: Column(children: [
+                Text(time, style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: themeC)),
+                Text(mode == 'h' ? 'First choose the hour' : 'Now choose minutes',
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black54)),
+                GestureDetector(
+                  onTapDown: (d) => pickClock(d.localPosition),
+                  onPanUpdate: (d) => pickClock(d.localPosition),
+                  onTapUp: (_) { if (mode == 'h') setState(() => mode = 'm'); },
+                  onPanEnd: (_) { if (mode == 'h') setState(() => mode = 'm'); },
+                  child: Container(
+                    width: 230, height: 230, margin: const EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.38), border: Border.all(color: themeC, width: 3)),
+                    child: Stack(children: [
+                      hand(60, 6, Colors.black, (hour % 12) * 30 + minute * 0.5),
+                      hand(86, 4, themeC, minute * 6.0),
+                      for (int i = 1; i <= 12; i++)
+                        Positioned(
+                          left: 115 + 88 * sin(i * 30 * pi / 180) - 16,
+                          top: 115 - 88 * cos(i * 30 * pi / 180) - 16,
+                          child: Container(width: 32, height: 32,
+                            decoration: BoxDecoration(shape: BoxShape.circle,
+                                color: (mode == 'h' ? hour : (minute ~/ 5 == 0 ? 12 : minute ~/ 5)) == i ? themeC : Colors.transparent),
+                            alignment: Alignment.center,
+                            child: Text('$i', style: TextStyle(fontWeight: FontWeight.bold,
+                                color: (mode == 'h' ? hour : (minute ~/ 5 == 0 ? 12 : minute ~/ 5)) == i ? Colors.white : Colors.black87))),
+                        ),
+                      Positioned(left: 108, top: 108, child: CircleAvatar(radius: 7, backgroundColor: themeC)),
+                    ]),
+                  ),
+                ),
+                Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  chip('AM', ampm == 'AM', () => setState(() => ampm = 'AM')),
+                  chip('PM', ampm == 'PM', () => setState(() => ampm = 'PM')),
+                  chip('Hour again', false, () => setState(() => mode = 'h')),
                 ]),
-              ),
-            ),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              chip('AM', ampm == 'AM', () => setState(() => ampm = 'AM')),
-              chip('PM', ampm == 'PM', () => setState(() => ampm = 'PM')),
-              chip('Hour again', false, () => setState(() => mode = 'h')),
+              ])),
+              const SizedBox(height: 14),
+              TextField(controller: noteC, decoration: const InputDecoration(hintText: 'Write a note', filled: true, fillColor: Colors.white, border: OutlineInputBorder())),
+              bookBtn('Confirm Slot', confirm),
             ]),
-          ])),
-          const SizedBox(height: 14),
-          TextField(controller: noteC, decoration: const InputDecoration(hintText: 'Write a note', filled: true, fillColor: Colors.white, border: OutlineInputBorder())),
-          bookBtn('Confirm Slot', confirm),
+          ),
         ],
       ]),
     )));
