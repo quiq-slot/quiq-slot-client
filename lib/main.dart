@@ -13,7 +13,7 @@ Set<String> favs = {};
 bool locPerm = false;
 bool notiPerm = false;
 
-const profilePics = ['baal_rang_wala.jpg','bindi_wali.jpg','chashma_wala.jpg','chashma_wali.jpg','chote_baal_wala.jpg','choti_wali.jpg','clean_shave_wala.jpg','dadi_wala.jpg','dupatta_wali.jpg','ghunghrale_baal_wala.jpg','hansne_wala.jpg','hoodie_wala.jpg','hoodie_wali.jpg','jacket_wala.jpg','kaan_bali_wala.jpg','kurta_wala.jpg','lambe_baal_wali.jpg','moonch_wala.jpg','pagdi_wala.jpg','ponytail_wali.jpg','style_wala.jpg','style_wali.jpg','topi_wala.jpg','topi_wali.jpg'];
+const profilePics = ['baal_rang_wala.jpg','bindi_wali.jpg','chashma_wala.jpg','chashma_wali.jpg','chote_baal_wala.jpg','choti_wali.jpg','clean_shave_wala.jpg','dadi_wala.jpg','dupatta_wali.jpg','ghunghrale_baal_wali.jpg','hansne_wala.jpg','hoodie_wala.jpg','hoodie_wali.jpg','jacket_wala.jpg','kaan_bali_wala.jpg','kurta_wala.jpg','lambe_baal_wali.jpg','moonch_wala.jpg','pagdi_wala.jpg','ponytail_wali.jpg','style_wala.jpg','style_wali.jpg','topi_wala.jpg','topi_wali.jpg'];
 
 const categories = [
   ['Clinic','cat_clinic.jpg'],['Cutting Shop','cat_cutting_shop.jpg'],['Cycle','cat_cycle.jpg'],
@@ -54,6 +54,9 @@ Widget topBar(BuildContext context, VoidCallback refresh) => Row(children: [
               })),
     ]);
 
+Widget refreshable(Widget child, VoidCallback f) =>
+    RefreshIndicator(onRefresh: () async => f(), child: child);
+
 class MagicBomb extends StatefulWidget {
   const MagicBomb({super.key});
   @override
@@ -64,7 +67,7 @@ class _MagicBombState extends State<MagicBomb> with SingleTickerProviderStateMix
   late final AnimationController c;
   final rnd = Random();
   late final List<List<double>> p;
-  final cols = [Colors.red, Colors.blue, Colors.green, Colors.orange, Colors.pink, Colors.purple, Colors.teal, Color(0xFFC9A86A)];
+  final cols = [Colors.red, Colors.blue, Colors.green, Colors.orange, Colors.pink, Colors.purple, Colors.teal, const Color(0xFFC9A86A)];
 
   @override
   void initState() {
@@ -162,50 +165,53 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6EAD2),
       resizeToAvoidBottomInset: false,
       body: Stack(children: [
-        Positioned.fill(child: Image.asset('login_bg.jpg', fit: BoxFit.fitWidth, alignment: Alignment.topCenter)),
+        Positioned.fill(child: Image.asset('login_bg.jpg', fit: BoxFit.fill)),
         SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SizedBox(height: MediaQuery.of(context).size.height * 0.30),
-              field(nameC, 'Name'),
-              Row(children: [
-                Expanded(child: field(phoneC, 'Mobile Number', kb: TextInputType.phone, max: 10)),
-                const SizedBox(width: 8),
-                SizedBox(height: 40, child: ElevatedButton(
-                  onPressed: () {
-                    if (phoneC.text.length == 10) { setState(() => otpSent = true); msg('OTP Sent: 1234'); }
-                    else msg('Please enter a 10-digit mobile number');
-                  },
+          child: refreshable(
+            SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                SizedBox(height: MediaQuery.of(context).size.height * 0.37),
+                field(nameC, 'Name'),
+                Row(children: [
+                  Expanded(child: field(phoneC, 'Mobile Number', kb: TextInputType.phone, max: 10)),
+                  const SizedBox(width: 8),
+                  SizedBox(height: 40, child: ElevatedButton(
+                    onPressed: () {
+                      if (phoneC.text.length == 10) { setState(() => otpSent = true); msg('OTP Sent: 1234'); }
+                      else msg('Please enter a 10-digit mobile number');
+                    },
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                    child: const Text('Send OTP', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                  )),
+                ]),
+                field(otpC, 'OTP', kb: TextInputType.number, max: 4),
+                field(cityC, 'Type Your City'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: SizedBox(height: 40, child: DropdownButtonFormField<String>(
+                    value: profession,
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black),
+                    decoration: box('Please Select Your Profession'),
+                    items: professions.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
+                    onChanged: (v) => setState(() => profession = v),
+                  )),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(height: 46, child: ElevatedButton(
+                  onPressed: login,
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                  child: const Text('Send OTP', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                  child: const Text('Login', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                 )),
+                const SizedBox(height: 20),
               ]),
-              field(otpC, 'OTP', kb: TextInputType.number, max: 4),
-              field(cityC, 'Type Your City'),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: SizedBox(height: 40, child: DropdownButtonFormField<String>(
-                  value: profession,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black),
-                  decoration: box('Please Select Your Profession'),
-                  items: professions.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
-                  onChanged: (v) => setState(() => profession = v),
-                )),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(height: 46, child: ElevatedButton(
-                onPressed: login,
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                child: const Text('Login', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-              )),
-              const SizedBox(height: 20),
-            ]),
+            ),
+            () => setState(() {}),
           ),
         ),
       ]),
@@ -263,6 +269,27 @@ class _HomePageState extends State<HomePage> {
       );
 
   void openShop(Shop s) => Navigator.push(context, MaterialPageRoute(builder: (_) => ShopPage(shop: s))).then((_) => setState(() {}));
+
+  void seeAll() {
+    Navigator.push(context, MaterialPageRoute(builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setS) => Scaffold(body: SafeArea(child: bg(
+        refreshable(
+          ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
+            topBar(ctx, () => setS(() {})),
+            const SizedBox(height: 12),
+            const Text('All Shops', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            GridView.builder(
+              shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 14, mainAxisSpacing: 14, childAspectRatio: 0.72),
+              itemCount: shops.length, itemBuilder: (_, i) => shopCard(shops[i]),
+            ),
+          ]),
+          () => setS(() {}),
+        ),
+      ))),
+    ))).then((_) => setState(() {}));
+  }
 
   Widget pill(String t, Color c) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -326,7 +353,7 @@ class _HomePageState extends State<HomePage> {
     if (favOnly) list = list.where((s) => favs.contains(s.name)).toList();
     return RefreshIndicator(
       onRefresh: () async => setState(() {}),
-      child: ListView(padding: const EdgeInsets.only(bottom: 100), children: [
+      child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.only(bottom: 100), children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
         child: Column(children: [
@@ -368,7 +395,7 @@ class _HomePageState extends State<HomePage> {
           ])),
           const Padding(padding: EdgeInsets.symmetric(vertical: 4),
               child: Text('Book a time and walk straight in', style: TextStyle(fontSize: 12, color: Color(0xFFE8E8E8)))),
-          ElevatedButton(onPressed: () {}, style: ElevatedButton.styleFrom(backgroundColor: themeC, foregroundColor: Colors.white,
+          ElevatedButton(onPressed: seeAll, style: ElevatedButton.styleFrom(backgroundColor: themeC, foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22))), child: const Text('Book Slot →')),
         ]),
       ),
@@ -379,8 +406,9 @@ class _HomePageState extends State<HomePage> {
         child: Row(children: [
           Expanded(child: Text(favOnly ? 'Favorite Shops' : (query.isEmpty ? 'Recommended Shops' : '$query Shops'),
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold))),
-          GestureDetector(onTap: () => setState(() { query = ''; favOnly = false; catFilter = false; }),
-              child: Text('See All ›', style: TextStyle(color: themeC, fontWeight: FontWeight.bold, fontSize: 13))),
+          GestureDetector(onTap: seeAll,
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  child: Text('See All ›', style: TextStyle(color: themeC, fontWeight: FontWeight.bold, fontSize: 14)))),
         ]),
       ),
       if (list.isEmpty) const Padding(padding: EdgeInsets.all(16), child: Text('No shop found')),
@@ -429,17 +457,20 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final pages = [
       homeTab(),
-      ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
-        const Text('Category', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 16),
-        GridView.builder(
-          shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4, crossAxisSpacing: 8, mainAxisSpacing: 16, childAspectRatio: 0.72),
-          itemCount: categories.length,
-          itemBuilder: (_, i) => Center(child: catItem(categories[i], 62)),
-        ),
-      ]),
+      refreshable(
+        ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
+          const Text('Category', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 16),
+          GridView.builder(
+            shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4, crossAxisSpacing: 8, mainAxisSpacing: 16, childAspectRatio: 0.72),
+            itemCount: categories.length,
+            itemBuilder: (_, i) => Center(child: catItem(categories[i], 62)),
+          ),
+        ]),
+        () => setState(() {}),
+      ),
       const BookingsPage(),
       homeTab(),
       ProfilePage(refresh: () => setState(() {})),
@@ -534,7 +565,8 @@ class _ShopPageState extends State<ShopPage> {
     final b = {'shop': widget.shop.name,
       'svc': svcIdx < 0 ? 'General Booking' : widget.shop.svc[svcIdx][0],
       'price': svcIdx < 0 ? 0 : widget.shop.svc[svcIdx][1],
-      'date': dateTxt, 'time': time, 'note': noteC.text, 'status': 'Upcoming', 'token': tokenNo,
+      'date': dateTxt, 'time': time, 'note': noteC.text, 'status': 'Upcoming',
+      'token': '${widget.shop.name[0]}${205 + tokenNo}',
       'id': 'BK${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}'};
     bookings.insert(0, b);
     showDialog(context: context, builder: (ctx) => Dialog(
@@ -580,7 +612,8 @@ class _ShopPageState extends State<ShopPage> {
     return Scaffold(body: SafeArea(child: Container(
       decoration: const BoxDecoration(color: Color(0xFFFBF7EE),
           image: DecorationImage(image: AssetImage('background.jpg'), fit: BoxFit.cover, opacity: 0.35)),
-      child: ListView(padding: const EdgeInsets.all(16), children: [
+      child: refreshable(
+        ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
         topBar(context, () => setState(() {})),
         const SizedBox(height: 12),
         ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(s.img, height: 200, width: double.infinity, fit: BoxFit.cover)),
@@ -595,23 +628,23 @@ class _ShopPageState extends State<ShopPage> {
         GridView.builder(
           shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 2.1),
+              crossAxisCount: 2, crossAxisSpacing: 8, mainAxisSpacing: 8, childAspectRatio: 2.9),
           itemCount: s.svc.length,
           itemBuilder: (_, i) => GestureDetector(
             onTap: () => setState(() { svcIdx = svcIdx == i ? -1 : i; showBook = true; }),
             child: Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                  color: svcIdx == i ? themeC.withOpacity(0.18) : Colors.white,
-                  borderRadius: BorderRadius.circular(13),
+                  color: svcIdx == i ? themeC.withOpacity(0.35) : Colors.white.withOpacity(0.55),
+                  borderRadius: BorderRadius.circular(11),
                   border: Border.all(color: svcIdx == i ? themeC : Colors.black12, width: svcIdx == i ? 2 : 1)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Row(children: [
-                  Expanded(child: Text('${s.svc[i][0]}', maxLines: 2,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13))),
-                  if (svcIdx == i) Icon(Icons.check_circle, color: themeC, size: 18),
+                  Expanded(child: Text('${s.svc[i][0]}', maxLines: 1, overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Colors.black))),
+                  if (svcIdx == i) Icon(Icons.check_circle, color: themeC, size: 16),
                 ]),
-                Text('Rs ${s.svc[i][1]}', style: TextStyle(color: themeC, fontWeight: FontWeight.bold)),
+                Text('Rs ${s.svc[i][1]}', style: const TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 12)),
               ]),
             ),
           ),
@@ -684,7 +717,9 @@ class _ShopPageState extends State<ShopPage> {
             ]),
           ),
         ],
-      ]),
+        ]),
+        () => setState(() {}),
+      ),
     )));
   }
 
@@ -751,50 +786,61 @@ class _BookingsPageState extends State<BookingsPage> {
   @override
   Widget build(BuildContext context) {
     final up = bookings.where((b) => b['status'] != 'Cancelled').toList();
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
-      const Text('My Booking', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-      if (up.isEmpty) const Padding(padding: EdgeInsets.only(top: 12), child: Text('No bookings')),
-      ...up.map((b) => Container(
-        margin: const EdgeInsets.symmetric(vertical: 6), padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Expanded(child: Text('${b['shop']}', style: const TextStyle(fontWeight: FontWeight.bold))),
-            Text('Upcoming', style: TextStyle(color: themeC, fontWeight: FontWeight.bold))]),
-          Text('${b['svc']} • ${b['date']} • ${b['time']} • Rs ${b['price']}\nID ${b['id']}',
-              style: const TextStyle(color: Colors.black54, fontSize: 13)),
-          tokenBox(b),
-          bookBtn('Call / WhatsApp', () {}),
-          SizedBox(width: double.infinity, child: ElevatedButton(
-            onPressed: () => askCancel(b),
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE53935), foregroundColor: Colors.white),
-            child: const Text('Cancel'),
-          )),
-        ]),
-      )),
-    ]);
+    return refreshable(
+      ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
+        const Text('My Booking', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+        if (up.isEmpty) const Padding(padding: EdgeInsets.only(top: 12), child: Text('No bookings')),
+        ...up.map((b) => Container(
+          margin: const EdgeInsets.symmetric(vertical: 6), padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [Expanded(child: Text('${b['shop']}', style: const TextStyle(fontWeight: FontWeight.bold))),
+              Text('Upcoming', style: TextStyle(color: themeC, fontWeight: FontWeight.bold))]),
+            Text('${b['svc']} • ${b['date']} • ${b['time']} • Rs ${b['price']}\nID ${b['id']}',
+                style: const TextStyle(color: Colors.black54, fontSize: 13)),
+            tokenBox(b),
+            bookBtn('Call / WhatsApp', () {}),
+            SizedBox(width: double.infinity, child: ElevatedButton(
+              onPressed: () => askCancel(b),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFE53935), foregroundColor: Colors.white),
+              child: const Text('Cancel'),
+            )),
+          ]),
+        )),
+      ]),
+      () => setState(() {}),
+    );
   }
 }
 
-class HistoryPage extends StatelessWidget {
+class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
   @override
+  State<HistoryPage> createState() => _HistoryPageState();
+}
+
+class _HistoryPageState extends State<HistoryPage> {
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
-      topBar(context, () {}),
-      const Text('History', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-      if (bookings.isEmpty) const Text('No history'),
-      ...bookings.map((b) => Container(
-        margin: const EdgeInsets.symmetric(vertical: 6), padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Expanded(child: Text('${b['shop']}', style: const TextStyle(fontWeight: FontWeight.bold))),
-            Text('${b['status']}', style: TextStyle(fontWeight: FontWeight.bold,
-                color: b['status'] == 'Cancelled' ? const Color(0xFFE53935) : themeC))]),
-          Text('${b['svc']} • ${b['date']} • ${b['time']} • Rs ${b['price']}\nID ${b['id']}\nToken No. ${b['token']}${b['reason'] != null ? '\nReason: ${b['reason']}' : ''}',
-              style: const TextStyle(color: Colors.black54, fontSize: 13)),
-        ]),
-      )),
-    ])));
+    return Scaffold(body: SafeArea(child: refreshable(
+      ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
+        topBar(context, () => setState(() {})),
+        const Text('History', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+        if (bookings.isEmpty) const Text('No history'),
+        ...bookings.map((b) => Container(
+          margin: const EdgeInsets.symmetric(vertical: 6), padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [Expanded(child: Text('${b['shop']}', style: const TextStyle(fontWeight: FontWeight.bold))),
+              Text('${b['status']}', style: TextStyle(fontWeight: FontWeight.bold,
+                  color: b['status'] == 'Cancelled' ? const Color(0xFFE53935) : themeC))]),
+            Text('${b['svc']} • ${b['date']} • ${b['time']} • Rs ${b['price']}\nID ${b['id']}\nToken No. ${b['token']}${b['reason'] != null ? '\nReason: ${b['reason']}' : ''}',
+                style: const TextStyle(color: Colors.black54, fontSize: 13)),
+          ]),
+        )),
+      ]),
+      () => setState(() {}),
+    )));
   }
 }
 
@@ -810,23 +856,26 @@ class _ProfilePageState extends State<ProfilePage> {
   String gender = 'Male', saved = '';
   @override
   Widget build(BuildContext context) {
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
-      const Text('Profile', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 12),
-      GestureDetector(
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PicsPage())).then((_) => setState(() {})),
-        child: Align(alignment: Alignment.centerLeft, child: CircleAvatar(radius: 45, backgroundImage: AssetImage(myPic))),
-      ),
-      const Text('Tap photo to see all pictures', style: TextStyle(color: Colors.black54, fontSize: 13)),
-      TextField(controller: nameC, decoration: const InputDecoration(filled: true, fillColor: Colors.white)),
-      const TextField(decoration: InputDecoration(hintText: '9876543210', filled: true, fillColor: Colors.white)),
-      TextField(controller: TextEditingController(text: userCity), decoration: const InputDecoration(filled: true, fillColor: Colors.white)),
-      DropdownButtonFormField<String>(value: gender, decoration: const InputDecoration(filled: true, fillColor: Colors.white),
-          items: const [DropdownMenuItem(value: 'Male', child: Text('Male')), DropdownMenuItem(value: 'Female', child: Text('Female'))],
-          onChanged: (v) => setState(() => gender = v!)),
-      bookBtn('Save', () => setState(() { userName = nameC.text; saved = 'Saved'; widget.refresh(); })),
-      Text(saved, style: TextStyle(color: themeC, fontWeight: FontWeight.bold)),
-    ]);
+    return refreshable(
+      ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 16, 16, 100), children: [
+        const Text('Profile', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        GestureDetector(
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PicsPage())).then((_) => setState(() {})),
+          child: Align(alignment: Alignment.centerLeft, child: CircleAvatar(radius: 45, backgroundImage: AssetImage(myPic))),
+        ),
+        const Text('Tap photo to see all pictures', style: TextStyle(color: Colors.black54, fontSize: 13)),
+        TextField(controller: nameC, decoration: const InputDecoration(filled: true, fillColor: Colors.white)),
+        const TextField(decoration: InputDecoration(hintText: '9876543210', filled: true, fillColor: Colors.white)),
+        TextField(controller: TextEditingController(text: userCity), decoration: const InputDecoration(filled: true, fillColor: Colors.white)),
+        DropdownButtonFormField<String>(value: gender, decoration: const InputDecoration(filled: true, fillColor: Colors.white),
+            items: const [DropdownMenuItem(value: 'Male', child: Text('Male')), DropdownMenuItem(value: 'Female', child: Text('Female'))],
+            onChanged: (v) => setState(() => gender = v!)),
+        bookBtn('Save', () => setState(() { userName = nameC.text; saved = 'Saved'; widget.refresh(); })),
+        Text(saved, style: TextStyle(color: themeC, fontWeight: FontWeight.bold)),
+      ]),
+      () => setState(() {}),
+    );
   }
 }
 
@@ -839,24 +888,27 @@ class PicsPage extends StatefulWidget {
 class _PicsPageState extends State<PicsPage> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
-      topBar(context, () => setState(() {})),
-      const Text('Choose profile picture', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-      const Text('Tap the picture you like, it will be set', style: TextStyle(color: Colors.black54, fontSize: 13)),
-      const SizedBox(height: 16),
-      GridView.builder(
-        shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, crossAxisSpacing: 14, mainAxisSpacing: 14),
-        itemCount: profilePics.length,
-        itemBuilder: (_, i) => GestureDetector(
-          onTap: () { setState(() => myPic = profilePics[i]); Navigator.pop(context); },
-          child: Container(
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: profilePics[i] == myPic ? themeC : Colors.white, width: 3)),
-            child: CircleAvatar(backgroundImage: AssetImage(profilePics[i])),
+    return Scaffold(body: SafeArea(child: refreshable(
+      ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
+        topBar(context, () => setState(() {})),
+        const Text('Choose profile picture', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+        const Text('Tap the picture you like, it will be set', style: TextStyle(color: Colors.black54, fontSize: 13)),
+        const SizedBox(height: 16),
+        GridView.builder(
+          shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, crossAxisSpacing: 14, mainAxisSpacing: 14),
+          itemCount: profilePics.length,
+          itemBuilder: (_, i) => GestureDetector(
+            onTap: () { setState(() => myPic = profilePics[i]); Navigator.pop(context); },
+            child: Container(
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: profilePics[i] == myPic ? themeC : Colors.white, width: 3)),
+              child: CircleAvatar(backgroundImage: AssetImage(profilePics[i])),
+            ),
           ),
         ),
-      ),
-    ])));
+      ]),
+      () => setState(() {}),
+    )));
   }
 }
 
@@ -875,39 +927,50 @@ class _SettingPageState extends State<SettingPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
-      topBar(context, () => setState(() {})),
-      const Text('Settings', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 16),
-      const Text('Language', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-      DropdownButtonFormField<String>(value: lang, decoration: const InputDecoration(filled: true, fillColor: Colors.white),
-          items: langs.map((l) => DropdownMenuItem(value: l, child: Text(l))).toList(),
-          onChanged: (v) => setState(() => lang = v!)),
-      const SizedBox(height: 16),
-      const Text('Colour', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-      Wrap(spacing: 14, runSpacing: 14, children: colors.map((c) => GestureDetector(
-        onTap: () => setState(() { themeC = c; widget.refresh(); }),
-        child: Container(width: 46, height: 46,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: c, border: Border.all(color: themeC == c ? Colors.black : Colors.white, width: 3))),
-      )).toList()),
-      bookBtn('Save', () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved')))),
-      ListTile(title: const Text('Notification'), trailing: Text(notiPerm ? 'On' : 'Off')),
-      ListTile(title: const Text('Location'), trailing: Text(locPerm ? 'MG Road' : 'Off')),
-    ])));
+    return Scaffold(body: SafeArea(child: refreshable(
+      ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
+        topBar(context, () => setState(() {})),
+        const Text('Settings', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 16),
+        const Text('Language', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        DropdownButtonFormField<String>(value: lang, decoration: const InputDecoration(filled: true, fillColor: Colors.white),
+            items: langs.map((l) => DropdownMenuItem(value: l, child: Text(l))).toList(),
+            onChanged: (v) => setState(() => lang = v!)),
+        const SizedBox(height: 16),
+        const Text('Colour', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        Wrap(spacing: 14, runSpacing: 14, children: colors.map((c) => GestureDetector(
+          onTap: () => setState(() { themeC = c; widget.refresh(); }),
+          child: Container(width: 46, height: 46,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: c, border: Border.all(color: themeC == c ? Colors.black : Colors.white, width: 3))),
+        )).toList()),
+        bookBtn('Save', () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Saved')))),
+        ListTile(title: const Text('Notification'), trailing: Text(notiPerm ? 'On' : 'Off')),
+        ListTile(title: const Text('Location'), trailing: Text(locPerm ? 'MG Road' : 'Off')),
+      ]),
+      () => setState(() {}),
+    )));
   }
 }
 
-class SimplePage extends StatelessWidget {
+class SimplePage extends StatefulWidget {
   final String title, text;
   const SimplePage({super.key, required this.title, required this.text});
   @override
+  State<SimplePage> createState() => _SimplePageState();
+}
+
+class _SimplePageState extends State<SimplePage> {
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(16), children: [
-      topBar(context, () {}),
-      Text(title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-      const SizedBox(height: 12),
-      Container(padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)), child: Text(text)),
-    ])));
+    return Scaffold(body: SafeArea(child: refreshable(
+      ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
+        topBar(context, () => setState(() {})),
+        Text(widget.title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 12),
+        Container(padding: const EdgeInsets.all(15),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13)), child: Text(widget.text)),
+      ]),
+      () => setState(() {}),
+    )));
   }
 }
