@@ -35,7 +35,7 @@ flutter:
     - clean_shave_wala.jpg
     - dadi_wala.jpg
     - dupatta_wali.jpg
-    - ghunghrale_baal_wali.jpg
+    - ghunghrale_baal_wala.jpg
     - hansne_wala.jpg
     - hoodie_wala.jpg
     - hoodie_wali.jpg
@@ -81,5 +81,3 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "Icon.png"
-  adaptive_icon_background: "#0F172A"
-  adaptive_icon_foreground: "Icon.png"
