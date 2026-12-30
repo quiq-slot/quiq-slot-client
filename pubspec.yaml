@@ -24,6 +24,58 @@ flutter:
   assets:
     - Icon.png
     - login_bg.jpg
+    - background.jpg
+    - kurta_wala.jpg
+    - baal_rang_wala.jpg
+    - bindi_wali.jpg
+    - chashma_wala.jpg
+    - chashma_wali.jpg
+    - chote_baal_wala.jpg
+    - choti_wali.jpg
+    - clean_shave_wala.jpg
+    - dadi_wala.jpg
+    - dupatta_wali.jpg
+    - ghunghrale_baal_wali.jpg
+    - hansne_wala.jpg
+    - hoodie_wala.jpg
+    - hoodie_wali.jpg
+    - jacket_wala.jpg
+    - kaan_bali_wala.jpg
+    - lambe_baal_wali.jpg
+    - moonch_wala.jpg
+    - pagdi_wala.jpg
+    - ponytail_wali.jpg
+    - style_wala.jpg
+    - style_wali.jpg
+    - topi_wala.jpg
+    - topi_wali.jpg
+    - cat_clinic.jpg
+    - cat_cutting_shop.jpg
+    - cat_cycle.jpg
+    - cat_hotel.jpg
+    - cat_lawyer.jpg
+    - cat_mechanic.jpg
+    - cat_more.jpg
+    - cat_beauty_parlour.jpg
+    - cat_bike.jpg
+    - cat_bus.jpg
+    - cat_cake.jpg
+    - cat_car.jpg
+    - cat_repair.jpg
+    - cat_restaurant.jpg
+    - cat_salon.jpg
+    - cat_school.jpg
+    - cat_spa.jpg
+    - cat_tailor.jpg
+    - cat_tuition.jpg
+    - perfect_fit_tailor.jpg
+    - style_studio_salon.jpg
+    - city_care_clinic.jpg
+    - beauty_parlour.jpg
+    - cake_bakery.jpg
+    - hotel.jpg
+    - relax_spa.jpg
+    - mechanic.jpg
 
 flutter_launcher_icons:
   android: true
