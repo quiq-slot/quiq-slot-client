@@ -1,0 +1,42 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Android folder banao
+        run: |
+          flutter create --platforms=android --org com.quiqslot --project-name quiq_slot_client /tmp/app
+          cp -r /tmp/app/android ./android
+          sed -i 's/android:label="[^"]*"/android:label="Quiq Slot"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Packages lao
+        run: flutter pub get
+
+      - name: Icon lagao
+        run: dart run flutter_launcher_icons
+
+      - name: APK banao
+        run: flutter build apk --release
+
+      - name: APK download ke liye rakho
+        uses: actions/upload-artifact@v4
+        with:
+          name: quiq-slot-client-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
