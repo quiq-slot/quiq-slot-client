@@ -165,7 +165,7 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: Stack(children: [
-        Positioned.fill(child: Image.asset('login_bg.jpg', fit: BoxFit.fill)),
+        Positioned.fill(child: Image.asset('login_bg.png', fit: BoxFit.fill)),
         SafeArea(
           child: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(24, 0, 24, MediaQuery.of(context).viewInsets.bottom + 20),
