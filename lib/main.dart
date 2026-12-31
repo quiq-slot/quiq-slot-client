@@ -163,14 +163,14 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: true,
-      body: Stack(children: [
-        Positioned.fill(child: Image.asset('login_bg.png', fit: BoxFit.fill)),
+      resizeToAvoidBottomInset: false,
+      body: Stack(fit: StackFit.expand, children: [
+        Positioned.fill(child: Image.asset('login_bg.png', fit: BoxFit.cover)),
         SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(24, 0, 24, MediaQuery.of(context).viewInsets.bottom + 20),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SizedBox(height: MediaQuery.of(context).size.height * 0.36),
+              const Spacer(flex: 10),
               field(nameC, 'Name'),
               Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                 Expanded(child: field(phoneC, 'Mobile Number', kb: TextInputType.phone, max: 10)),
@@ -207,6 +207,7 @@ class _LoginPageState extends State<LoginPage> {
                     elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                 child: const Text('Login', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               )),
+              const Spacer(flex: 2),
             ]),
           ),
         ),
