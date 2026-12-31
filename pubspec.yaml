@@ -23,7 +23,7 @@ flutter:
   uses-material-design: true
   assets:
     - Icon.png
-    - login_bg.jpg
+    - login_bg.png
     - background.jpg
     - kurta_wala.jpg
     - baal_rang_wala.jpg
@@ -44,6 +44,7 @@ flutter:
     - lambe_baal_wali.jpg
     - moonch_wala.jpg
     - pagdi_wala.jpg
+    - ponytail_wala.jpg
     - ponytail_wali.jpg
     - style_wala.jpg
     - style_wali.jpg
