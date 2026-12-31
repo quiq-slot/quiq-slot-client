@@ -128,7 +128,6 @@ class _LoginPageState extends State<LoginPage> {
   final nameC = TextEditingController();
   final phoneC = TextEditingController();
   final otpC = TextEditingController();
-  final cityC = TextEditingController();
   bool otpSent = false;
   String? profession;
   final professions = ['Student','Government Employee','Private Employee','Business Owner','Shop Owner','Doctor','Teacher','Engineer','Nurse / Medical Staff','Lawyer','Police','Army / Defence','Bank Employee','IT Professional','Salesman','Farmer','Driver','Delivery Boy','Mechanic','Electrician','Plumber','Carpenter','Tailor','Cook / Chef','Security Guard','Housewife','Freelancer','Worker / Labour','Retired','Job Seeker','Other'];
@@ -137,81 +136,78 @@ class _LoginPageState extends State<LoginPage> {
 
   InputDecoration box(String hint) => InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF333333)),
-        filled: true, fillColor: Colors.white.withOpacity(0.92), isDense: true, counterText: '',
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF999999))),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFF999999))),
+        hintStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF333333)),
+        filled: true, fillColor: Colors.white.withOpacity(0.95), isDense: true, counterText: '',
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF999999))),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Color(0xFF999999))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: Colors.black, width: 1.6)),
       );
 
   Widget field(TextEditingController c, String hint, {TextInputType? kb, int? max}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: SizedBox(height: 40, child: TextField(controller: c, keyboardType: kb, maxLength: max,
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold), decoration: box(hint))),
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: SizedBox(height: 48, child: TextField(controller: c, keyboardType: kb, maxLength: max,
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold), decoration: box(hint))),
       );
 
   void login() {
-    if (nameC.text.isEmpty) return msg('Please enter your name');
+    if (nameC.text.trim().isEmpty) return msg('Please enter your name');
     if (phoneC.text.length != 10) return msg('Please enter a 10-digit mobile number');
     if (!otpSent) return msg('Please tap Send OTP first');
     if (otpC.text != '1234') return msg('Wrong OTP');
-    if (cityC.text.isEmpty) return msg('Please enter your city');
     if (profession == null) return msg('Please select your profession');
-    userName = nameC.text;
-    userCity = cityC.text;
+    userName = nameC.text.trim();
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const HomePage()));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       body: Stack(children: [
         Positioned.fill(child: Image.asset('login_bg.jpg', fit: BoxFit.fill)),
         SafeArea(
-          child: refreshable(
-            SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SizedBox(height: MediaQuery.of(context).size.height * 0.37),
-                field(nameC, 'Name'),
-                Row(children: [
-                  Expanded(child: field(phoneC, 'Mobile Number', kb: TextInputType.phone, max: 10)),
-                  const SizedBox(width: 8),
-                  SizedBox(height: 40, child: ElevatedButton(
-                    onPressed: () {
-                      if (phoneC.text.length == 10) { setState(() => otpSent = true); msg('OTP Sent: 1234'); }
-                      else msg('Please enter a 10-digit mobile number');
-                    },
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                    child: const Text('Send OTP', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                  )),
-                ]),
-                field(otpC, 'OTP', kb: TextInputType.number, max: 4),
-                field(cityC, 'Type Your City'),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: SizedBox(height: 40, child: DropdownButtonFormField<String>(
-                    value: profession,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.black),
-                    decoration: box('Please Select Your Profession'),
-                    items: professions.map((p) => DropdownMenuItem(value: p, child: Text(p))).toList(),
-                    onChanged: (v) => setState(() => profession = v),
-                  )),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(height: 46, child: ElevatedButton(
-                  onPressed: login,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(24, 0, 24, MediaQuery.of(context).viewInsets.bottom + 20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SizedBox(height: MediaQuery.of(context).size.height * 0.36),
+              field(nameC, 'Name'),
+              Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                Expanded(child: field(phoneC, 'Mobile Number', kb: TextInputType.phone, max: 10)),
+                const SizedBox(width: 8),
+                SizedBox(height: 48, child: ElevatedButton(
+                  onPressed: () {
+                    if (phoneC.text.length == 10) { setState(() => otpSent = true); msg('OTP Sent: 1234'); }
+                    else msg('Please enter a 10-digit mobile number');
+                  },
                   style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-                  child: const Text('Login', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                      elevation: 0, padding: const EdgeInsets.symmetric(horizontal: 14),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                  child: const Text('Send OTP', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                 )),
-                const SizedBox(height: 20),
               ]),
-            ),
-            () => setState(() {}),
+              field(otpC, 'OTP', kb: TextInputType.number, max: 4),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: SizedBox(height: 48, child: DropdownButtonFormField<String>(
+                  value: profession,
+                  isExpanded: true,
+                  menuMaxHeight: 320,
+                  icon: const Icon(Icons.keyboard_arrow_down, color: Colors.black),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black),
+                  decoration: box('Please Select Your Profession'),
+                  items: professions.map((p) => DropdownMenuItem(value: p, child: Text(p, overflow: TextOverflow.ellipsis))).toList(),
+                  onChanged: (v) => setState(() => profession = v),
+                )),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(height: 52, child: ElevatedButton(
+                onPressed: login,
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.black, foregroundColor: Colors.white,
+                    elevation: 0, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                child: const Text('Login', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              )),
+            ]),
           ),
         ),
       ]),
